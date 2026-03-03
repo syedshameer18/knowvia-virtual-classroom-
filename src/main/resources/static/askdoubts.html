@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ask a Doubt</title>
+<style>
+    * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Poppins', sans-serif;
+}
+
+body {
+    height: 100vh;
+    background: #f4f6f9;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* Card */
+.container {
+    width: 450px;
+    background: white;
+    padding: 35px;
+    border-radius: 15px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+    animation: fadeSlide 0.6s ease-in-out;
+}
+
+h2 {
+    text-align: center;
+    margin-bottom: 25px;
+    color: #1e3a8a;
+    animation: fadeIn 1s ease-in-out;
+}
+
+.input-group {
+    margin-bottom: 20px;
+}
+
+label {
+    font-size: 14px;
+    margin-bottom: 6px;
+    display: block;
+    color: #333;
+}
+
+textarea {
+    width: 100%;
+    padding: 12px;
+    border-radius: 8px;
+    border: 1px solid #ddd;
+    font-size: 14px;
+    resize: none;
+    min-height: 120px;
+    transition: 0.3s;
+}
+
+textarea:focus {
+    border-color: #1e3a8a;
+    outline: none;
+    box-shadow: 0 0 5px rgba(30,58,138,0.2);
+}
+
+/* Button */
+.btn {
+    width: 100%;
+    padding: 12px;
+    background: #1e3a8a;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.btn:hover {
+    background: #162d6b;
+    transform: translateY(-3px);
+}
+
+/* Back link */
+.back {
+    margin-top: 15px;
+    text-align: center;
+}
+
+.back a {
+    text-decoration: none;
+    color: #1e3a8a;
+    font-weight: 500;
+}
+/* ===== BUTTON GROUP ===== */
+.button-group{
+    display:flex;
+    gap:15px;
+    margin-top:15px;
+}
+
+.btn{
+    flex:1;
+    text-align:center;
+    padding:12px;
+    border-radius:10px;
+    text-decoration:none;
+    font-weight:500;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+.primary-btn{
+    background:#00c6ff;
+    color:black;
+    border:none;
+}
+
+.primary-btn:hover{
+    background:#0096c7;
+    transform:translateY(-3px);
+}
+
+.secondary-btn{
+    background:transparent;
+    border:2px solid #00c6ff;
+    color:#00c6ff;
+}
+
+.secondary-btn:hover{
+    background:#00c6ff;
+    color:black;
+    transform:translateY(-3px);
+}
+/* Animations */
+@keyframes fadeSlide {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+</style></head>
+<body>
+
+<div class="container">
+    <h2>❓ Ask a Doubt</h2>
+
+    <form id="doubtForm">
+
+        <div class="input-group">
+            <label>Your Doubt</label>
+            <textarea name="question" placeholder="Type your doubt here..." required></textarea>
+        </div>
+
+        <div class="button-group">
+            <button type="submit" class="btn primary-btn">
+                📤 Post Doubt
+            </button>
+
+            <a href="studentViewDoubts.html" class="btn secondary-btn">
+                📖 View My Doubts & Answers
+            </a>
+        </div>
+
+        <p class="back">
+            <a href="studentDashboard.html">⬅ Back to Dashboard</a>
+        </p>
+
+    </form>
+</div>
+
+<script>
+document.getElementById("doubtForm").addEventListener("submit", function(e) {
+    e.preventDefault();
+
+    const formData = new URLSearchParams(new FormData(this));
+
+    fetch("http://localhost:8080/api/doubts/ask", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/x-www-form-urlencoded"
+        },
+        body: formData
+    })
+    .then(res => res.text())
+    .then(msg => {
+        alert(msg);
+        this.reset();
+    })
+    .catch(err => {
+        alert("Error posting doubt");
+        console.error(err);
+    });
+});
+</script>
+
+</body>
+</html>

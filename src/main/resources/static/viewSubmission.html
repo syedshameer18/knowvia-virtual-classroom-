@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student Submissions</title>
+    <link rel="stylesheet" href="css/viewSubmission.css">
+</head>
+<body>
+
+<div class="container">
+    <h2>Student Assignment Submissions</h2>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Assignment ID</th>
+                <th>File</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody id="submissionTable"></tbody>
+    </table>
+</div>
+
+<script>
+fetch("http://localhost:8080/api/submissions/all")
+    .then(res => res.json())
+    .then(data => {
+        const table = document.getElementById("submissionTable");
+
+        data.forEach(s => {
+            const row = document.createElement("tr");
+
+            row.innerHTML = `
+                <td>${s.assignmentId}</td>
+                <td>${s.fileName}</td>
+                <td>
+                    <a href="/${s.filePath}" target="_blank">
+                        View / Download
+                    </a>
+                    |
+                    <button onclick="deleteSubmission(${s.id})">
+                        Delete
+                    </button>
+                </td>
+            `;
+
+            table.appendChild(row);
+        });
+    });
+
+function deleteSubmission(id){
+    if(confirm("Are you sure you want to delete this submission?")){
+        fetch(`http://localhost:8080/api/submissions/delete/${id}`, {
+            method: "DELETE"
+        })
+        .then(res => res.text())
+        .then(msg => {
+            alert(msg);
+            location.reload();
+        })
+        .catch(err => {
+            alert("Delete failed");
+            console.error(err);
+        });
+    }
+}
+</script>
+
+</body>
+</html>

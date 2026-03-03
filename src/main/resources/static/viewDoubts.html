@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>View Doubts</title>
+    <link rel="stylesheet" href="css/viewDoubts.css">
+</head>
+<body>
+
+<h2>Student Doubts</h2>
+<div id="doubts"></div>
+
+<script>
+fetch("http://localhost:8080/api/doubts/all")
+.then(res => res.json())
+.then(data => {
+    const div = document.getElementById("doubts");
+    div.innerHTML = "";
+
+    data.forEach(d => {
+        div.innerHTML += `
+            <div class="doubt-box">
+                <p><b>Doubt:</b> ${d.question}</p>
+
+                <p><b>Reply:</b> ${d.reply ?? "Not answered yet"}</p>
+
+                <textarea id="r${d.id}" placeholder="Type reply..."></textarea>
+                <button onclick="reply(${d.id})">Reply</button>
+                <button onclick="deleteDoubt(${d.id})">Delete</button>
+            </div>
+        `;
+    });
+});
+
+function reply(id) {
+    const replyText = document.getElementById("r" + id).value;
+
+    fetch(`http://localhost:8080/api/doubts/reply/${id}`, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/x-www-form-urlencoded"
+        },
+        body: "reply=" + encodeURIComponent(replyText)
+    })
+    .then(res => res.text())
+    .then(msg => {
+        alert(msg);
+        location.reload();
+    });
+}
+
+function deleteDoubt(id){
+    if(confirm("Are you sure you want to delete this doubt?")){
+        fetch(`http://localhost:8080/api/doubts/delete/${id}`, {
+            method: "DELETE"
+        })
+        .then(res => res.text())
+        .then(msg => {
+            alert(msg);
+            location.reload();
+        });
+    }
+}
+</script>
+
+</body>
+</html>

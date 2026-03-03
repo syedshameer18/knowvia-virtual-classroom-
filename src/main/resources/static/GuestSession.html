@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Create Guest Session</title>
+<style>
+    body {
+    font-family:'Poppins',sans-serif;
+    background: linear-gradient(135deg, #1e3a8a, #3b82f6);
+    color:white;
+    padding:30px;
+}
+
+.container {
+    max-width:700px;
+    margin:auto;
+    background:white;
+    color:#333;
+    padding:25px;
+    border-radius:15px;
+    box-shadow:0 10px 25px rgba(0,0,0,0.3);
+    animation: fadeIn 0.5s ease-in-out;
+}
+
+input, select, textarea {
+    width:100%;
+    padding:10px;
+    margin:10px 0;
+    border-radius:8px;
+    border:1px solid #ccc;
+}
+
+.create-btn {
+    width:100%;
+    padding:12px;
+    background:#007bff;
+    color:white;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+}
+
+.create-btn:hover {
+    background:#0056b3;
+}
+
+.card {
+    background:#f4f4f4;
+    padding:10px;
+    margin:10px 0;
+    border-radius:10px;
+}
+
+.delete-btn {
+    background:red;
+    color:white;
+    border:none;
+    padding:6px 10px;
+    border-radius:6px;
+    cursor:pointer;
+}
+
+@keyframes fadeIn {
+    from {opacity:0;}
+    to {opacity:1;}
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<h2>Create Guest / VIP / Internship Session</h2>
+
+<input type="text" id="title" placeholder="Title">
+<input type="text" id="speakerName" placeholder="Speaker Name">
+
+<select id="type">
+    <option value="GUEST">Guest</option>
+    <option value="VIP">VIP</option>
+    <option value="INTERNSHIP">Internship</option>
+</select>
+
+<input type="datetime-local" id="sessionDate">
+<input type="text" id="meetingLink" placeholder="Meeting Link">
+<textarea id="description" placeholder="Description"></textarea>
+
+<button onclick="createSession()" class="create-btn">Create</button>
+
+<hr>
+<h3>All Sessions</h3>
+<div id="sessions"></div>
+
+</div>
+
+<script>
+
+const user = JSON.parse(localStorage.getItem("user"));
+
+if (!user || user.role !== "TEACHER") {
+    window.location.href = "Login.html";
+}
+
+function createSession() {
+
+    fetch("http://localhost:8080/api/guest/create", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+            title: document.getElementById("title").value,
+            speakerName: document.getElementById("speakerName").value,
+            type: document.getElementById("type").value,
+            sessionDate: document.getElementById("sessionDate").value,
+            meetingLink: document.getElementById("meetingLink").value,
+            description: document.getElementById("description").value,
+            createdBy: user.email
+        })
+    })
+    .then(res => res.text())
+    .then(msg => {
+        alert(msg);
+        loadSessions();
+    });
+}
+
+function loadSessions() {
+
+    fetch("http://localhost:8080/api/guest/all")
+    .then(res => res.json())
+    .then(data => {
+
+        const div = document.getElementById("sessions");
+        div.innerHTML = "";
+
+        data.forEach(g => {
+            div.innerHTML += `
+                <div class="card">
+                    <h4>${g.title}</h4>
+                    <p>${g.speakerName}</p>
+                    <button onclick="deleteSession(${g.id})" class="delete-btn">
+                        Delete
+                    </button>
+                </div>
+            `;
+        });
+    });
+}
+
+function deleteSession(id) {
+    fetch("http://localhost:8080/api/guest/" + id, {
+        method: "DELETE"
+    })
+    .then(res => res.text())
+    .then(msg => {
+        alert(msg);
+        loadSessions();
+    });
+}
+
+loadSessions();
+
+</script>
+</body>
+</html>

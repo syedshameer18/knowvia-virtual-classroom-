@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>View Assignments</title>
+    <link rel="stylesheet" href="css/viewAssignment.css">
+</head>
+<body>
+
+<div class="container">
+    <h2>Available Assignments</h2>
+    <div id="assignmentList"></div>
+</div>
+
+<script>
+
+const user = JSON.parse(localStorage.getItem("user"));
+if (!user) {
+    alert("Please login again");
+    window.location.href = "login.html";
+}
+
+Promise.all([
+    fetch("http://localhost:8080/api/assignments/all").then(res => res.json()),
+    fetch("http://localhost:8080/api/submissions/all").then(res => res.json())
+])
+.then(([assignments, submissions]) => {
+
+    const list = document.getElementById("assignmentList");
+
+    const submittedIds = submissions
+        .filter(s => s.studentEmail === user.email)
+        .map(s => s.assignmentId);
+
+    const filteredAssignments = assignments.filter(a =>
+        !submittedIds.includes(a.id)
+    );
+
+    if (filteredAssignments.length === 0) {
+        list.innerHTML = "<p>No assignments available</p>";
+        return;
+    }
+
+    filteredAssignments.forEach(a => {
+
+        const div = document.createElement("div");
+        div.className = "assignment";
+
+        div.innerHTML = `
+            <h3>${a.title}</h3>
+
+            <p><b>Subject:</b> ${a.subject ? a.subject : "N/A"}</p>
+
+            <p>${a.description ? a.description : ""}</p>
+
+            <p><b>Deadline:</b> ${a.deadline}</p>
+
+            <a href="submitAssignment.html?assignmentId=${a.id}">
+                <button class="btn">Submit Assignment</button>
+            </a>
+        `;
+
+        list.appendChild(div);
+    });
+
+})
+.catch(err => {
+    console.error(err);
+    alert("Failed to load assignments");
+});
+
+</script>
+
+</body>
+</html>

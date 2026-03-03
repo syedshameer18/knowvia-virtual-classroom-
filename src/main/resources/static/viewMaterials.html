@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>View Study Materials</title>
+    <link rel="stylesheet" href="css/viewMaterials.css">
+</head>
+<body>
+
+<div class="container">
+    <h2>Study Materials</h2>
+
+    <div class="search-box">
+        <input type="text" id="searchInput" placeholder="Search by title, tag or subject...">
+    </div>
+
+    <div class="material-list" id="materialList"></div>
+
+    <p class="back">
+        <a href="studentDashboard.html">⬅ Back to Dashboard</a>
+    </p>
+</div>
+
+<script>
+
+let allMaterials = [];
+
+fetch("http://localhost:8080/api/materials")
+  .then(res => res.json())
+  .then(data => {
+      allMaterials = data;
+      displayMaterials(allMaterials);
+  });
+
+function displayMaterials(materials) {
+    const list = document.getElementById("materialList");
+    list.innerHTML = "";
+
+    if(materials.length === 0){
+        list.innerHTML = "<p style='color:white;text-align:center;'>No materials available</p>";
+        return;
+    }
+
+    materials.forEach(m => {
+        list.innerHTML += `
+            <div class="material-card">
+                <h3>${m.title}</h3>
+                <p><b>Subject:</b> ${m.subject || "N/A"}</p>
+                <p>${m.tag}</p>
+
+                <a href="${m.filePath}" target="_blank">
+                    <button>Open</button>
+                </a>
+
+                <button onclick="deleteMaterial(${m.id})">Delete</button>
+            </div>
+        `;
+    });
+}
+
+// 🔥 SEARCH FUNCTION
+document.getElementById("searchInput").addEventListener("keyup", function() {
+
+    const value = this.value.toLowerCase();
+
+    const filtered = allMaterials.filter(m =>
+        (m.title && m.title.toLowerCase().includes(value)) ||
+        (m.tag && m.tag.toLowerCase().includes(value)) ||
+        (m.subject && m.subject.toLowerCase().includes(value))
+    );
+
+    displayMaterials(filtered);
+});
+
+// 🔥 DELETE FUNCTION
+function deleteMaterial(id){
+    if(confirm("Are you sure you want to delete this material?")){
+        fetch(`http://localhost:8080/api/materials/delete/${id}`, {
+            method: "DELETE"
+        })
+        .then(res => res.text())
+        .then(msg => {
+            alert(msg);
+            location.reload();
+        })
+        .catch(err => {
+            alert("Error deleting material");
+            console.error(err);
+        });
+    }
+}
+
+</script>
+
+</body>
+</html>

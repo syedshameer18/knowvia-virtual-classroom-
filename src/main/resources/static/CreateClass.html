@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Create Class</title>
+    <link rel="stylesheet" href="css/createClass.css">
+</head>
+<body>
+
+<div class="container">
+    <h2>Create New Classroom</h2>
+
+    <form id="createClassForm">
+        <label>Class Name</label>
+        <input type="text" id="className" placeholder="Enter subject or class name" required>
+
+        <label>Description</label>
+        <textarea id="description" placeholder="Enter short description"></textarea>
+
+        <label>Generate Join Code</label>
+        <div class="join-code-box">
+            <input type="text" id="joinCode" readonly>
+            <button type="button" onclick="generateCode()">Generate</button>
+        </div>
+
+        <button type="submit" class="submit-btn">Create Class</button>
+    </form>
+
+    <p id="message"></p>
+</div>
+
+<script>
+function generateCode() {
+    const code = Math.random().toString(36).substring(2, 8).toUpperCase();
+    document.getElementById("joinCode").value = code;
+}
+
+document.getElementById("createClassForm").addEventListener("submit", async function (e) {
+    e.preventDefault(); // stop reload
+
+    const className = document.getElementById("className").value;
+    const joinCode = document.getElementById("joinCode").value;
+
+    const response = await fetch("http://localhost:8080/api/classes/create", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            className: className,
+            joinCode: joinCode,
+            teacherId: 1 // TEMP
+        })
+    });
+
+    const msg = document.getElementById("message");
+
+    if (response.ok) {
+        const createdClass = await response.json();
+
+        msg.innerText = "✅ Class created successfully!";
+        msg.style.color = "green";
+
+        setTimeout(() => {
+            window.location.href = `liveClass.html?classId=${createdClass.id}`;
+        }, 1000);
+
+    } else {
+        msg.innerText = "❌ Failed to create class";
+        msg.style.color = "red";
+    }
+});
+</script>
+
+
+</body>
+</html>

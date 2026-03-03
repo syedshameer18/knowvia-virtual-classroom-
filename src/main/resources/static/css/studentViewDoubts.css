@@ -1,0 +1,174 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Poppins', sans-serif;
+}
+
+/* ===== Background ===== */
+body {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #1e3a8a, #3b82f6);
+    padding: 50px 20px;
+    overflow-y: auto;
+}
+
+/* ===== Title ===== */
+.title {
+    text-align: center;
+    color: white;
+    font-size: 28px;
+    font-weight: 600;
+    margin-bottom: 40px;
+    animation: fadeDown 0.8s ease;
+}
+
+/* ===== Container ===== */
+.container {
+    max-width: 900px;
+    margin: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+}
+
+/* ===== Card ===== */
+.doubt-card {
+    background: white;
+    padding: 25px;
+    border-radius: 18px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+    transition: 0.4s ease;
+    animation: fadeSlide 0.6s ease forwards;
+    position: relative;
+    overflow: hidden;
+}
+
+/* Glow Effect */
+.doubt-card::before {
+    content: "";
+    position: absolute;
+    top: -30px;
+    right: -30px;
+    width: 120px;
+    height: 120px;
+    background: rgba(59,130,246,0.25);
+    border-radius: 50%;
+    filter: blur(50px);
+    animation: float 6s infinite ease-in-out;
+}
+
+/* Hover Effect */
+.doubt-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 25px 70px rgba(0,0,0,0.25);
+}
+
+/* ===== Question & Reply ===== */
+.question,
+.reply {
+    font-size: 14px;
+    color: #444;
+    line-height: 1.6;
+    margin-bottom: 10px;
+
+    /* 🔥 Fix long text issue */
+    word-break: break-word;
+    overflow-wrap: break-word;
+    white-space: normal;
+
+    /* 3 line clamp */
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Show full text on hover */
+.doubt-card:hover .question,
+.doubt-card:hover .reply {
+    -webkit-line-clamp: unset;
+    overflow: visible;
+}
+
+/* Pending */
+.pending {
+    color: #e11d48;
+    font-weight: 500;
+}
+
+/* ===== Image ===== */
+.doubt-img {
+    width: 100%;
+    max-height: 250px;
+    object-fit: contain;
+    border-radius: 12px;
+    margin: 15px 0;
+    transition: 0.3s ease;
+}
+
+.doubt-img:hover {
+    transform: scale(1.03);
+}
+
+/* ================= Animations ================= */
+
+@keyframes fadeSlide {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes fadeDown {
+    from {
+        opacity: 0;
+        transform: translateY(-30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes float {
+    0% { transform: translateY(0px); }
+    50% { transform: translateY(15px); }
+    100% { transform: translateY(0px); }
+}
+
+/* ===== Smooth Scrollbar ===== */
+::-webkit-scrollbar {
+    width: 8px;
+}
+
+::-webkit-scrollbar-thumb {
+    background: rgba(255,255,255,0.5);
+    border-radius: 10px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+button {
+    margin-top: 12px;
+    padding: 10px 18px;
+    background: linear-gradient(135deg, #1e3a8a, #3b82f6);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: 0.3s;
+    align-self: flex-start;
+}
+
+button:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 25px rgba(30,58,138,0.3);
+}

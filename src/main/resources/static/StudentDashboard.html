@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Knowvia | Student Dashboard</title>
+<link rel="stylesheet" href="css/studentDashboard.css">
+
+<style>
+
+.hero{
+position:relative;
+height:350px;
+border-radius:20px;
+overflow:hidden;
+display:flex;
+align-items:center;
+justify-content:center;
+color:white;
+margin-top:20px;
+}
+
+.hero img{
+position:absolute;
+width:100%;
+height:100%;
+object-fit:cover;
+opacity:0;
+transition:opacity 1.2s ease-in-out;
+}
+
+.hero img.active{
+opacity:1;
+}
+
+.hero::after{
+content:"";
+position:absolute;
+width:100%;
+height:100%;
+background:rgba(0,0,0,0.5);
+}
+
+.hero-text{
+position:relative;
+z-index:2;
+text-align:center;
+}
+
+</style>
+</head>
+<body>
+
+<div class="layout">
+<div class="sidebar">
+<div>
+<div class="logo">
+<h2>Knowvia</h2>
+</div>
+
+<ul>
+<li><a href="#" onclick="loadDashboard()">Dashboard</a></li>
+<li><a href="joinClass.html">Join Class</a></li>
+<li><a href="viewMaterials.html">Materials</a></li>
+<li><a href="viewAssignment.html">Assignments</a></li>
+<li><a href="askdoubts.html">Doubts</a></li>
+<li><a href="studentAttendance.html">Attendance</a></li>
+<li><a href="StudentGuest.html">Guest Sessions</a></li>
+</ul>
+</div>
+
+<a href="#" class="logout">Logout</a>
+</div>
+
+<div class="main-content" id="mainContent"></div>
+</div>
+
+<script>
+
+let user = JSON.parse(localStorage.getItem("user"));
+
+if (!user || user.role !== "STUDENT") {
+window.location.href = "Login.html";
+}
+
+function loadDashboard() {
+
+document.getElementById("mainContent").innerHTML = `
+
+<div class="hero">
+<img src="images/slide12.jpeg" class="active">
+<img src="images/slide2.jpeg">
+<img src="images/slide3.jpeg">
+<img src="images/slide4.jpeg">
+
+<div class="hero-text">
+<h1>Welcome ${user.name || user.email} 👋</h1>
+<p>Level Up Your Learning Journey</p>
+</div>
+</div>
+
+<div class="cards">
+<div class="card">
+<h3>Your Progress</h3>
+<p>Coins: <span id="userCoins">0</span> 🪙</p>
+</div>
+
+<div class="card">
+<h3>🏆 Top Scholars</h3>
+<ul class="leaderboard"></ul>
+</div>
+</div>
+`;
+
+fetch("http://localhost:8080/api/users/top-scholars")
+.then(res => res.json())
+.then(data => {
+let list = document.querySelector(".leaderboard");
+list.innerHTML = "";
+
+data.forEach((u,i) => {
+list.innerHTML += `
+<li>
+<span>${i+1}. ${u.email}</span>
+<span>${u.xp} XP</span>
+</li>
+`;
+
+if(u.email === user.email){
+document.getElementById("userCoins").innerText = u.xp;
+}
+});
+});
+
+startHeroSlider();
+}
+
+function startHeroSlider(){
+let index=0;
+setInterval(()=>{
+const images=document.querySelectorAll(".hero img");
+images.forEach(img=>img.classList.remove("active"));
+index=(index+1)%images.length;
+images[index].classList.add("active");
+},3000);
+}
+
+document.querySelector(".logout").onclick = () => {
+localStorage.removeItem("user");
+window.location.href="Login.html";
+};
+
+loadDashboard();
+
+</script>
+</body>
+</html>

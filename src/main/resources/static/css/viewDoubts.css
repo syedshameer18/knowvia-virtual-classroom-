@@ -1,0 +1,136 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Poppins', sans-serif;
+}
+
+/* ===== Dashboard Background ===== */
+body {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #1e3a8a, #2563eb);
+    padding: 50px 20px;
+    animation: fadeInBody 1s ease-in-out;
+}
+
+/* ===== Page Title ===== */
+h2 {
+    text-align: center;
+    color: white;
+    font-size: 30px;
+    margin-bottom: 40px;
+    font-weight: 600;
+    animation: slideDown 0.8s ease;
+}
+
+/* ===== Doubts Container ===== */
+#doubts {
+    max-width: 1100px;
+    margin: auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+    gap: 30px;
+}
+
+/* ===== Doubt Card ===== */
+.doubt-box {
+    background: white;
+    padding: 25px;
+    border-radius: 18px;
+    box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+    animation: fadeUp 0.6s ease forwards;
+    transition: 0.3s ease;
+    display: flex;
+    flex-direction: column;
+}
+
+.doubt-box:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+}
+
+/* ===== FIX FOR LONG DOUBT TEXT ===== */
+.doubt-box p {
+    font-size: 14px;
+    color: #333;
+    margin-bottom: 12px;
+
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+    word-break: break-word;
+}
+
+/* If doubt is very long, limit height */
+.doubt-box p:first-child {
+    max-height: 120px;
+    overflow-y: auto;
+    padding-right: 5px;
+}
+
+/* ===== Scrollbar Styling ===== */
+.doubt-box p:first-child::-webkit-scrollbar {
+    width: 5px;
+}
+.doubt-box p:first-child::-webkit-scrollbar-thumb {
+    background: #2563eb;
+    border-radius: 10px;
+}
+
+/* ===== Textarea ===== */
+textarea {
+    width: 100%;
+    min-height: 80px;
+    padding: 12px;
+    border-radius: 10px;
+    border: 1px solid #ddd;
+    resize: none;
+    font-size: 14px;
+    transition: 0.3s;
+    margin-top: 8px;
+}
+
+textarea:focus {
+    border-color: #2563eb;
+    outline: none;
+    box-shadow: 0 0 10px rgba(37,99,235,0.2);
+    transform: scale(1.02);
+}
+
+/* ===== Reply Button ===== */
+button {
+    margin-top: 12px;
+    padding: 10px 18px;
+    background: linear-gradient(135deg, #1e3a8a, #3b82f6);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: 0.3s;
+    align-self: flex-start;
+}
+
+button:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 25px rgba(30,58,138,0.3);
+}
+
+/* ================== ANIMATIONS ================== */
+
+/* 1. Body Fade */
+@keyframes fadeInBody {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+/* 2. Title Slide */
+@keyframes slideDown {
+    from { opacity: 0; transform: translateY(-40px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* 3. Card Fade Up */
+@keyframes fadeUp {
+    from { opacity: 0; transform: translateY(40px); }
+    to { opacity: 1; transform: translateY(0); }
+}

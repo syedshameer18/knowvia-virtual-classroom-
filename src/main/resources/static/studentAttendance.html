@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Attendance</title>
+    <link rel="stylesheet" href="css/StudentAtt.css">
+</head>
+<body>
+
+<h2>My Attendance</h2>
+<div id="list"></div>
+
+<script>
+
+const user = JSON.parse(localStorage.getItem("user"));
+
+if (!user || user.role !== "STUDENT") {
+    alert("Unauthorized");
+    window.location.href = "Login.html";
+}
+
+// 🔥 IMPORTANT: use ID not email
+fetch(`http://localhost:8080/api/attendance/student/${user.id}`)
+    .then(res => res.json())
+    .then(data => {
+
+        const div = document.getElementById("list");
+
+        if (!data || data.length === 0) {
+            div.innerHTML = "No attendance found";
+            return;
+        }
+
+        div.innerHTML = "";
+
+        data.forEach(a => {
+
+            div.innerHTML += `
+                <div class="attendance-card">
+                    <span>${a.date}</span>
+                    <span style="font-weight:bold; color:${a.present ? 'green' : 'red'}">
+                        ${a.present ? 'Present ✅' : 'Absent ❌'}
+                    </span>
+                </div>
+            `;
+        });
+    })
+    .catch(err => {
+        console.error(err);
+        document.getElementById("list").innerHTML = "Error loading attendance";
+    });
+
+</script>
+
+</body>
+</html>

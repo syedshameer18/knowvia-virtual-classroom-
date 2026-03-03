@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Submit Assignment</title>
+    <link rel="stylesheet" href="css/submitAssignment.css">
+</head>
+<body>
+
+<div class="container">
+    <h2>Submit Assignment</h2>
+
+    <div class="assignment-box">
+        <h3 id="assignmentTitle">Assignment Title</h3>
+        <p>Deadline: <strong id="assignmentDeadline"></strong></p>
+    </div>
+
+    <form id="submitForm" enctype="multipart/form-data">
+        <input type="hidden" name="assignmentId" id="assignmentId">
+
+        <div class="input-group">
+            <label>Upload Your Work</label>
+            <input type="file" name="file" required>
+        </div>
+
+        <button type="submit" class="btn">Submit Assignment</button>
+    </form>
+
+    <p class="back">
+        <a href="studentDashboard.html">⬅ Back to Dashboard</a>
+    </p>
+</div>
+
+<script>
+/* 🔹 1. Get assignmentId from URL */
+const params = new URLSearchParams(window.location.search);
+const assignmentId = params.get("assignmentId");
+
+if (!assignmentId) {
+    alert("Invalid assignment");
+    window.location.href = "studentDashboard.html";
+}
+
+document.getElementById("assignmentId").value = assignmentId;
+
+/* 🔹 2. Fetch assignment details (TITLE + DEADLINE) */
+fetch(`http://localhost:8080/api/assignments/${assignmentId}`)
+    .then(res => res.json())
+    .then(a => {
+        document.getElementById("assignmentTitle").innerText =
+            "Assignment Title: " + a.title;
+
+        document.getElementById("assignmentDeadline").innerText =
+            a.deadline;
+    })
+    .catch(err => {
+        console.error(err);
+        alert("Failed to load assignment details");
+    });
+
+/* 🔹 3. Submit assignment */
+document.getElementById("submitForm").addEventListener("submit", async function (e) {
+    e.preventDefault();
+
+    const user = JSON.parse(localStorage.getItem("user"));
+    if (!user) {
+        alert("Please login again");
+        return;
+    }
+
+    const formData = new FormData(this);
+    formData.append("studentEmail", user.email);
+
+    try {
+        const response = await fetch("http://localhost:8080/api/submissions/submit", {
+            method: "POST",
+            body: formData
+        });
+
+        if (response.ok) {
+            alert("✅ Assignment submitted successfully");
+            this.reset();
+        } else {
+            alert("❌ Submission failed");
+        }
+    } catch (err) {
+        alert("❌ Server not reachable");
+        console.error(err);
+    }
+});
+</script>
+
+</body>
+</html>

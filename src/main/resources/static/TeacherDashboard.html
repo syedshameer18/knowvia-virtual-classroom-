@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Knowvia | Teacher Dashboard</title>
+<link rel="stylesheet" href="css/teacherDashboard.css">
+
+<style>
+
+.hero-teacher{
+position:relative;
+height:350px;
+border-radius:20px;
+overflow:hidden;
+display:flex;
+align-items:center;
+justify-content:center;
+color:white;
+margin-top:20px;
+}
+
+.hero-teacher img{
+position:absolute;
+width:100%;
+height:100%;
+object-fit:cover;
+opacity:0;
+transition:opacity 1.2s ease-in-out;
+}
+
+.hero-teacher img.active{
+opacity:1;
+}
+
+.hero-teacher::after{
+content:"";
+position:absolute;
+width:100%;
+height:100%;
+background:rgba(0,0,0,0.5);
+}
+
+.hero-content{
+position:relative;
+z-index:2;
+text-align:center;
+}
+
+</style>
+</head>
+<body>
+
+<div class="layout">
+<div class="sidebar">
+<div>
+<div class="logo">
+<h2>Knowvia</h2>
+</div>
+
+<ul>
+<li><a href="#" onclick="loadDashboard()">Dashboard</a></li>
+<li><a href="createClass.html">Create Class</a></li>
+<li><a href="uploadMaterials.html">Materials</a></li>
+<li><a href="createAssignment.html">Assignments</a></li>
+<li><a href="viewSubmission.html">Submissions</a></li>
+<li><a href="viewDoubts.html">Doubts</a></li>
+<li><a href="TeacherAttendence.html">Attendance</a></li>
+<li><a href="GuestSession.html">Guest Sessions</a></li>
+</ul>
+</div>
+
+<a href="#" class="logout">Logout</a>
+</div>
+
+<div class="main-content" id="mainContent"></div>
+</div>
+
+<script>
+
+const user = JSON.parse(localStorage.getItem("user"));
+if(!user || user.role !== "TEACHER"){
+window.location.href="Login.html";
+}
+
+function loadDashboard(){
+document.getElementById("mainContent").innerHTML=`
+
+<div class="hero-teacher">
+<img src="images/slide6.jpeg" class="active">
+<img src="images/slide5.jpeg">
+<img src="images/slide7.jpeg">
+
+<div class="hero-content">
+<h1>Welcome ${user.name || user.email} 👨‍🏫</h1>
+<p>Empower Minds. Inspire Futures.</p>
+</div>
+</div>
+
+<div class="grid">
+<a href="createClass.html" class="card">📚 Create Classroom</a>
+<a href="uploadMaterials.html" class="card">📂 Upload Materials</a>
+<a href="createAssignment.html" class="card">📝 Create Assignments</a>
+<a href="viewSubmission.html" class="card">📥 View Submissions</a>
+<a href="viewDoubts.html" class="card">❓ Student Doubts</a>
+<a href="TeacherAttendence.html" class="card">📊 Attendance</a>
+<a href="GuestSession.html" class="card special">🌟 Guest Sessions</a>
+</div>
+`;
+
+startHeroSlider();
+}
+
+function startHeroSlider(){
+let index=0;
+setInterval(()=>{
+const images=document.querySelectorAll(".hero-teacher img");
+images.forEach(img=>img.classList.remove("active"));
+index=(index+1)%images.length;
+images[index].classList.add("active");
+},3000);
+}
+
+document.querySelector(".logout").onclick=()=>{
+localStorage.removeItem("user");
+window.location.href="Login.html";
+};
+
+loadDashboard();
+
+</script>
+</body>
+</html>

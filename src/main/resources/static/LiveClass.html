@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Live Class</title>
+  <style>
+    
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Poppins', sans-serif;
+}
+
+body {
+    background: #f4f6f9;
+    text-align: center;
+    padding: 30px;
+}
+
+h2 {
+    color: #1e3a8a;
+    margin-bottom: 25px;
+    animation: fadeDown 0.7s ease-in-out;
+}
+
+.video-container {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+video {
+    width: 45%;
+    border-radius: 15px;
+    border: 3px solid #1e3a8a;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+    animation: fadeUp 0.8s ease-in-out;
+    transition: 0.3s;
+}
+
+video:hover {
+    transform: scale(1.02);
+}
+
+/* Animations */
+@keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+</style>
+  
+</head>
+<body>
+
+<h2>🎥 Live Classroom</h2>
+
+<div class="video-container">
+  <video id="localVideo" autoplay muted playsinline></video>
+  <video id="remoteVideo" autoplay playsinline></video>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+
+<script>
+firebase.initializeApp({
+  apiKey: "AIzaSyAKcbZyEsZveZH-s-KQ3CV6Q49ZI3iOWZQ",
+  authDomain: "knowvia-live.firebaseapp.com",
+  projectId: "knowvia-live"
+});
+
+const db = firebase.firestore();
+const classId = new URLSearchParams(location.search).get("classId");
+const roomRef = db.collection("rooms").doc(classId);
+
+const localVideo = document.getElementById("localVideo");
+const remoteVideo = document.getElementById("remoteVideo");
+
+const pc = new RTCPeerConnection({
+  iceServers: [{ urls: "stun:stun.l.google.com:19302" }]
+});
+
+pc.ontrack = e => remoteVideo.srcObject = e.streams[0];
+
+async function start() {
+  let stream;
+
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({
+      video: true,
+      audio: true
+    });
+  } catch (err) {
+    alert("Camera/Mic ERROR: " + err.name);
+    return;
+  }
+
+  localVideo.srcObject = stream;
+  stream.getTracks().forEach(t => pc.addTrack(t, stream));
+
+  const snap = await roomRef.get();
+
+  if (!snap.exists) {
+    // 👨‍🏫 TEACHER
+    const offer = await pc.createOffer();
+    await pc.setLocalDescription(offer);
+    await roomRef.set({ offer });
+
+    pc.onicecandidate = e => {
+      if (e.candidate)
+        roomRef.collection("callerCandidates").add(e.candidate.toJSON());
+    };
+
+    roomRef.onSnapshot(s => {
+      const d = s.data();
+      if (d?.answer && !pc.currentRemoteDescription) {
+        pc.setRemoteDescription(new RTCSessionDescription(d.answer));
+      }
+    });
+
+  } else {
+    // 👨‍🎓 STUDENT
+    await pc.setRemoteDescription(
+      new RTCSessionDescription(snap.data().offer)
+    );
+
+    const answer = await pc.createAnswer();
+    await pc.setLocalDescription(answer);
+    await roomRef.update({ answer });
+
+    pc.onicecandidate = e => {
+      if (e.candidate)
+        roomRef.collection("calleeCandidates").add(e.candidate.toJSON());
+    };
+  }
+
+  roomRef.collection("callerCandidates").onSnapshot(s =>
+    s.docChanges().forEach(c =>
+      pc.addIceCandidate(c.doc.data())
+    )
+  );
+
+  roomRef.collection("calleeCandidates").onSnapshot(s =>
+    s.docChanges().forEach(c =>
+      pc.addIceCandidate(c.doc.data())
+    )
+  );
+}
+
+start();
+</script>
+
+</body>
+</html>

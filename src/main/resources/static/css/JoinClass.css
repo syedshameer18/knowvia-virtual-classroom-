@@ -1,0 +1,111 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Poppins', sans-serif;
+}
+
+.container {
+    width: 520px;              /* increased width */
+    max-width: 95%;
+    background: white;
+    padding: 50px 45px;        /* more spacing */
+    border-radius: 20px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.12);
+    animation: zoomIn 0.5s ease-in-out;
+}
+h2 {
+    text-align: center;
+    margin-bottom: 30px;
+    color: #1e3a8a;
+    font-size: 28px;          /* bigger title */
+    font-weight: 600;
+}
+input {
+    width: 100%;
+    padding: 16px;            /* bigger input */
+    border-radius: 10px;
+    border: 1px solid #ddd;
+    font-size: 16px;
+    transition: 0.3s;
+}
+.btn {
+    width: 100%;
+    padding: 16px;            /* bigger button */
+    background: #1e3a8a;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 16px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+body {
+    height: 100vh;
+    background: linear-gradient(135deg, #1e3a8a, #3b82f6);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* Card */
+
+
+
+.input-group {
+    margin-bottom: 20px;
+}
+
+label {
+    font-size: 14px;
+    margin-bottom: 6px;
+    display: block;
+    color: #333;
+}
+
+textarea {
+    width: 100%;
+    padding: 12px;
+    border-radius: 8px;
+    border: 1px solid #ddd;
+    font-size: 14px;
+    resize: none;
+    min-height: 120px;
+    transition: 0.3s;
+}
+
+textarea:focus {
+    border-color: #1e3a8a;
+    outline: none;
+    box-shadow: 0 0 5px rgba(30,58,138,0.2);
+}
+
+
+.btn:hover {
+    background: #162d6b;
+    transform: translateY(-3px);
+}
+
+/* Back link */
+.back {
+    margin-top: 15px;
+    text-align: center;
+}
+
+.back a {
+    text-decoration: none;
+    color: #1e3a8a;
+    font-weight: 500;
+}
+
+/* Animations */
+@keyframes fadeSlide {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>My Doubts & Answers</title>
+    <link rel="stylesheet" href="css/studentViewDoubts.css">
+</head>
+<body>
+
+<h2 class="title">My Doubts & Teacher Answers</h2>
+
+<div id="doubts" class="container"></div>
+
+<script>
+fetch("http://localhost:8080/api/doubts/all")
+.then(res => res.json())
+.then(data => {
+    const container = document.getElementById("doubts");
+    container.innerHTML = "";
+
+    data.forEach(d => {
+        container.innerHTML += `
+            <div class="doubt-card">
+                <p class="question"><b>Doubt:</b> ${d.question}</p>
+
+                ${d.imagePath ? `<img src="/${d.imagePath}" class="doubt-img">` : ""}
+
+                <p class="reply">
+                    <b>Teacher Reply:</b>
+                    ${d.reply ? d.reply : "<span class='pending'>Not answered yet</span>"}
+                </p>
+
+                <button onclick="deleteDoubt(${d.id})">Delete</button>
+            </div>
+        `;
+    });
+});
+
+function deleteDoubt(id){
+    if(confirm("Are you sure you want to delete this doubt?")){
+        fetch(`http://localhost:8080/api/doubts/delete/${id}`, {
+            method: "DELETE"
+        })
+        .then(res => res.text())
+        .then(msg => {
+            alert(msg);
+            location.reload();
+        });
+    }
+}
+</script>
+
+</body>
+</html>

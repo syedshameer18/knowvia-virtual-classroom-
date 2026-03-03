@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Guest Sessions</title>
+<style>
+    body {
+    font-family: 'Poppins', sans-serif;
+    background: linear-gradient(135deg,#1e3c72,#2a5298);
+    margin:0;
+    padding:20px;
+    color:white;
+}
+
+.title {
+    text-align:center;
+    margin-bottom:30px;
+}
+
+.session-container {
+    display:grid;
+    grid-template-columns: repeat(auto-fit,minmax(300px,1fr));
+    gap:20px;
+}
+
+.card {
+    background:white;
+    color:#333;
+    padding:20px;
+    border-radius:15px;
+    box-shadow:0 10px 25px rgba(0,0,0,0.2);
+    transition:0.3s;
+    animation: fadeIn 0.6s ease-in-out;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+}
+
+.join-btn {
+    display:inline-block;
+    padding:8px 15px;
+    background:#28a745;
+    color:white;
+    text-decoration:none;
+    border-radius:8px;
+    margin-top:10px;
+}
+
+.register-btn {
+    margin-top:10px;
+    padding:8px 15px;
+    background:#ff9800;
+    color:white;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+}
+
+.register-btn:hover {
+    background:#e68900;
+}
+
+@keyframes fadeIn {
+    from {opacity:0; transform:translateY(10px);}
+    to {opacity:1; transform:translateY(0);}
+}
+</style>
+</head>
+<body>
+
+<h2 class="title">🌟 Guest / VIP / Internship Sessions</h2>
+
+<div id="sessions" class="session-container"></div>
+
+<script>
+
+const user = JSON.parse(localStorage.getItem("user"));
+
+if (!user || user.role !== "STUDENT") {
+    window.location.href = "Login.html";
+}
+
+function loadSessions() {
+
+    fetch("http://localhost:8080/api/guest/all")
+    .then(res => res.json())
+    .then(data => {
+
+        const div = document.getElementById("sessions");
+        div.innerHTML = "";
+
+        data.forEach(g => {
+
+            const link = g.meetingLink.startsWith("http")
+                ? g.meetingLink
+                : "https://" + g.meetingLink;
+
+            div.innerHTML += `
+                <div class="card">
+                    <h3>${g.title}</h3>
+                    <p><b>Speaker:</b> ${g.speakerName}</p>
+                    <p><b>Type:</b> ${g.type}</p>
+                    <p><b>Date:</b> ${g.sessionDate.replace("T"," ")}</p>
+                    <p>${g.description}</p>
+
+                    <a href="${link}" target="_blank" class="join-btn">
+                        Join Session
+                    </a>
+
+                    <button onclick="register(${g.id}, this)" class="register-btn">
+                        Register (+20 XP)
+                    </button>
+                </div>
+            `;
+        });
+    });
+}
+
+function register(guestId, btn) {
+
+    fetch("http://localhost:8080/api/guest/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+            guestId: guestId,
+            studentId: user.id
+        })
+    })
+    .then(res => res.text())
+    .then(msg => {
+        alert(msg);
+        if(msg.includes("Successfully")){
+            btn.disabled = true;
+            btn.innerText = "Registered ✅";
+        }
+    });
+}
+
+loadSessions();
+
+</script>
+</body>
+</html>

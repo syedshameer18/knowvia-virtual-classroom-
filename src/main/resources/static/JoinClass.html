@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Join Class</title>
+<style>
+    * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Poppins', sans-serif;
+}
+
+.container {
+    width: 520px;              /* increased width */
+    max-width: 95%;
+    background: white;
+    padding: 50px 45px;        /* more spacing */
+    border-radius: 20px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.12);
+    animation: zoomIn 0.5s ease-in-out;
+}
+h2 {
+    text-align: center;
+    margin-bottom: 30px;
+    color: #1e3a8a;
+    font-size: 28px;          /* bigger title */
+    font-weight: 600;
+}
+input {
+    width: 100%;
+    padding: 16px;            /* bigger input */
+    border-radius: 10px;
+    border: 1px solid #ddd;
+    font-size: 16px;
+    transition: 0.3s;
+}
+.btn {
+    width: 100%;
+    padding: 16px;            /* bigger button */
+    background: #1e3a8a;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 16px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+body {
+    height: 100vh;
+    background: linear-gradient(135deg, #1e3a8a, #3b82f6);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* Card */
+
+
+
+.input-group {
+    margin-bottom: 20px;
+}
+
+label {
+    font-size: 14px;
+    margin-bottom: 6px;
+    display: block;
+    color: #333;
+}
+
+textarea {
+    width: 100%;
+    padding: 12px;
+    border-radius: 8px;
+    border: 1px solid #ddd;
+    font-size: 14px;
+    resize: none;
+    min-height: 120px;
+    transition: 0.3s;
+}
+
+textarea:focus {
+    border-color: #1e3a8a;
+    outline: none;
+    box-shadow: 0 0 5px rgba(30,58,138,0.2);
+}
+
+
+.btn:hover {
+    background: #162d6b;
+    transform: translateY(-3px);
+}
+
+/* Back link */
+.back {
+    margin-top: 15px;
+    text-align: center;
+}
+
+.back a {
+    text-decoration: none;
+    color: #1e3a8a;
+    font-weight: 500;
+}
+
+/* Animations */
+@keyframes fadeSlide {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+</style></head>
+<body>
+
+<div class="container">
+    <h2>Join a Classroom</h2>
+
+    <div class="input-group">
+        <label>Enter Class Join Code</label>
+        <input type="text" id="joinCode" placeholder="e.g. ABC123" required>
+    </div>
+
+    <button class="btn" onclick="joinClass()">Join Class</button>
+
+    <p id="message"></p>
+
+    <p class="back">
+        <a href="studentDashboard.html">⬅ Back to Dashboard</a>
+    </p>
+</div>
+
+<script>
+async function joinClass() {
+    const joinCode = document.getElementById("joinCode").value.trim();
+    const studentId = 1; // TEMP
+
+    const msg = document.getElementById("message");
+    msg.innerText = "⏳ Joining...";
+    msg.style.color = "black";
+
+    try {
+        const response = await fetch("http://localhost:8080/api/classes/join", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                joinCode: joinCode,
+                studentId: studentId
+            })
+        });
+
+        const data = await response.json();
+
+        if (data.status === "SUCCESS") {
+            msg.innerText = "✅ Joined successfully!";
+            msg.style.color = "green";
+
+            const classId = data.classId; // 👈 IMPORTANT
+
+            setTimeout(() => {
+                window.location.href = `liveClass.html?classId=${classId}`;
+            }, 1000);
+
+        } else if (data.status === "ALREADY_JOINED") {
+            msg.innerText = "⚠️ You already joined this class";
+            msg.style.color = "orange";
+
+        } else if (data.status === "INVALID_CODE") {
+            msg.innerText = "❌ Invalid class code";
+            msg.style.color = "red";
+
+        } else {
+            msg.innerText = "❌ Something went wrong";
+            msg.style.color = "red";
+        }
+
+    } catch (error) {
+        msg.innerText = "❌ Server not reachable";
+        msg.style.color = "red";
+        console.error(error);
+    }
+}
+</script>
+
+</body>
+</html>

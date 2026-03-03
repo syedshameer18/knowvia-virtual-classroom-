@@ -1,0 +1,130 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Poppins', sans-serif;
+}
+
+/* ===== Background ===== */
+body {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #1e3a8a, #3b82f6);
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;   /* start from top */
+    padding: 40px 0;
+    overflow-y: auto;          /* allow vertical scroll */
+}
+
+.container {
+    width: 900px;
+    max-width: 95%;
+    background: white;
+    padding: 40px;
+    border-radius: 20px;
+    box-shadow: 0 25px 70px rgba(0,0,0,0.15);
+    animation: fadeSlide 0.7s ease-in-out;
+    position: relative;
+    overflow-x: auto;   /* scroll if table too wide */
+}
+
+table {
+    display: block;
+    max-height: 400px;
+    overflow-y: auto;
+}
+
+/* ===== Main Card ===== */
+
+
+/* Floating Glow */
+.container::before {
+    content: "";
+    position: absolute;
+    top: -40px;
+    left: -40px;
+    width: 150px;
+    height: 150px;
+    background: rgba(59,130,246,0.3);
+    border-radius: 50%;
+    filter: blur(60px);
+    animation: float 6s infinite ease-in-out;
+}
+
+/* ===== Heading ===== */
+h2 {
+    text-align: center;
+    margin-bottom: 30px;
+    color: #1e3a8a;
+    font-size: 26px;
+    font-weight: 600;
+    animation: fadeIn 1s ease-in-out;
+}
+
+/* ===== Table ===== */
+
+
+thead {
+    background: linear-gradient(135deg, #1e3a8a, #3b82f6);
+    color: white;
+}
+
+th, td {
+    padding: 14px;
+    text-align: center;
+}
+
+th {
+    font-weight: 600;
+    font-size: 14px;
+}
+
+tbody tr {
+    border-bottom: 1px solid #eee;
+    transition: 0.3s ease;
+}
+
+tbody tr:hover {
+    background: #f3f6ff;
+    transform: scale(1.01);
+}
+
+/* ===== Download Button ===== */
+a {
+    text-decoration: none;
+    padding: 8px 14px;
+    background: linear-gradient(135deg, #1e3a8a, #3b82f6);
+    color: white;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    transition: 0.3s ease;
+}
+
+a:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 20px rgba(30,58,138,0.3);
+}
+
+/* ================= ANIMATIONS ================= */
+
+@keyframes fadeSlide {
+    from { opacity: 0; transform: translateY(40px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes slideUp {
+    from { opacity: 0; transform: translateY(25px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes float {
+    0% { transform: translateY(0px); }
+    50% { transform: translateY(15px); }
+    100% { transform: translateY(0px); }
+}

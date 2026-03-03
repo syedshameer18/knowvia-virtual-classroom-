@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student Profile</title>
+    <link rel="stylesheet" href="css/studentDashboard.css">
+</head>
+<body>
+
+<div class="profile-container">
+
+    <h2>My Profile</h2>
+
+    <div class="profile-pic">
+        <img id="preview" width="120" height="120">
+        <input type="file" id="profileImage" accept="image/*">
+    </div>
+
+    <div class="profile-form">
+        <label>Name</label>
+        <input type="text" id="name">
+
+        <label>Email</label>
+        <input type="email" id="email" disabled>
+
+        <button onclick="updateProfile()">Update Profile</button>
+    </div>
+
+</div>
+
+<script>
+
+const user = JSON.parse(localStorage.getItem("user"));
+
+if (!user || user.role !== "STUDENT") {
+    window.location.href = "Login.html";
+}
+
+// Load user data
+document.getElementById("name").value = user.name || "";
+document.getElementById("email").value = user.email;
+
+if (user.profileImage) {
+    document.getElementById("preview").src =
+        "/uploads/" + user.profileImage + "?t=" + new Date().getTime();
+} else {
+    document.getElementById("preview").src = "images/user.png";
+}
+
+document.getElementById("profileImage").addEventListener("change", function(e){
+    const file = e.target.files[0];
+    if (file) {
+        document.getElementById("preview").src = URL.createObjectURL(file);
+    }
+});
+
+function updateProfile() {
+
+    const formData = new FormData();
+    formData.append("userId", user.id);
+    formData.append("name", document.getElementById("name").value);
+
+    const file = document.getElementById("profileImage").files[0];
+    if (file) formData.append("profileImage", file);
+
+    fetch("http://localhost:8080/api/profile/update", {
+        method: "POST",
+        body: formData
+    })
+    .then(res => res.json())
+    .then(updatedUser => {
+
+        alert("Profile Updated Successfully");
+
+        // 🔥 IMPORTANT FIX
+        localStorage.setItem("user", JSON.stringify(updatedUser));
+
+        location.reload();
+    });
+}
+</script>
+
+</body>
+</html>

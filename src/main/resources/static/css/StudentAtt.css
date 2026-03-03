@@ -1,0 +1,146 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Poppins', sans-serif;
+}
+
+/* ===== Dashboard Gradient Background ===== */
+body {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #1e3a8a, #2563eb);
+    padding: 50px 20px;
+    animation: bodyFade 1s ease-in-out;
+}
+
+/* ===== Title ===== */
+h2 {
+    text-align: center;
+    color: white;
+    font-size: 32px;
+    margin-bottom: 40px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    animation: slideDown 0.8s ease;
+}
+
+/* ===== Attendance List Grid ===== */
+#list {
+    max-width: 900px;
+    margin: auto;
+    display: grid;
+    gap: 25px;
+}
+
+/* ===== Attendance Card ===== */
+.attendance-card {
+    background: white;
+    padding: 22px 28px;
+    border-radius: 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.15);
+    transition: 0.4s ease;
+    position: relative;
+    overflow: hidden;
+    animation: cardFade 0.7s ease forwards;
+}
+
+/* Light Sweep Animation */
+.attendance-card::before {
+    content: "";
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: linear-gradient(
+        45deg,
+        transparent,
+        rgba(59,130,246,0.12),
+        transparent
+    );
+    transform: rotate(25deg);
+    transition: 0.6s;
+}
+
+.attendance-card:hover::before {
+    left: 100%;
+}
+
+/* Hover Lift */
+.attendance-card:hover {
+    transform: translateY(-8px) scale(1.02);
+    box-shadow: 0 30px 70px rgba(0,0,0,0.25);
+}
+
+/* Date Styling */
+.attendance-card span:first-child {
+    font-weight: 500;
+    color: #333;
+}
+
+/* Present Status */
+.present {
+    padding: 6px 14px;
+    border-radius: 20px;
+    background: #22c55e;
+    color: white;
+    font-size: 13px;
+    font-weight: 500;
+    animation: pulseGreen 2s infinite;
+}
+
+/* Absent Status */
+.absent {
+    padding: 6px 14px;
+    border-radius: 20px;
+    background: #ef4444;
+    color: white;
+    font-size: 13px;
+    font-weight: 500;
+    animation: pulseRed 2s infinite;
+}
+
+/* Empty State */
+#list:empty::after {
+    content: "No attendance found";
+    display: block;
+    text-align: center;
+    color: white;
+    font-size: 18px;
+}
+
+/* ================= ANIMATIONS ================= */
+
+/* Body Fade */
+@keyframes bodyFade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+/* Slide Down */
+@keyframes slideDown {
+    from { opacity: 0; transform: translateY(-40px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Card Appear */
+@keyframes cardFade {
+    from { opacity: 0; transform: translateY(40px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Pulse Animations */
+@keyframes pulseGreen {
+    0% { box-shadow: 0 0 0 rgba(34,197,94,0.4); }
+    50% { box-shadow: 0 0 15px rgba(34,197,94,0.6); }
+    100% { box-shadow: 0 0 0 rgba(34,197,94,0.4); }
+}
+
+@keyframes pulseRed {
+    0% { box-shadow: 0 0 0 rgba(239,68,68,0.4); }
+    50% { box-shadow: 0 0 15px rgba(239,68,68,0.6); }
+    100% { box-shadow: 0 0 0 rgba(239,68,68,0.4); }
+}

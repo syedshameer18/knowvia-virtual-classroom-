@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Mark Attendance</title>
+<style>
+    body {
+    font-family: "Segoe UI", Tahoma, sans-serif;
+    background: linear-gradient(135deg, #e0eafc, #cfdef3);
+    margin: 0;
+    padding: 40px;
+}
+
+h2 {
+    text-align: center;
+    margin-bottom: 25px;
+    color: #333;
+}
+
+table {
+    width: 80%;
+    margin: auto;
+    border-collapse: collapse;
+    background: #fff;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+}
+
+th {
+    background: #4CAF50;
+    color: white;
+    padding: 14px;
+    font-size: 15px;
+}
+
+td {
+    padding: 14px;
+    text-align: center;
+    border-bottom: 1px solid #eee;
+    font-size: 14px;
+}
+
+tr:nth-child(even) {
+    background: #f9f9f9;
+}
+
+label {
+    margin: 0 10px;
+    cursor: pointer;
+    font-weight: 500;
+}
+
+input[type="radio"] {
+    accent-color: #4CAF50;
+    margin-right: 4px;
+}
+
+button {
+    display: block;
+    width: 250px;
+    margin: 30px auto 0;
+    padding: 14px;
+    background: #4CAF50;
+    color: white;
+    border: none;
+    font-size: 16px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background 0.3s ease, transform 0.2s ease;
+}
+
+button:hover {
+    background: #43a047;
+    transform: translateY(-2px);
+}
+</style></head>
+<body>
+
+<h2>Mark Attendance</h2>
+
+<table border="1" id="attendanceTable">
+    <tr>
+        <th>NAME</th>
+        <th>Status</th>
+    </tr>
+</table>
+
+<button onclick="saveAttendance()">Save Attendance</button>
+
+<script>
+let students = [];
+
+fetch("http://localhost:8080/api/attendance/students")
+    .then(res => res.json())
+    .then(data => {
+        students = data;
+        const table = document.getElementById("attendanceTable");
+
+        data.forEach((s, i) => {
+            table.innerHTML += `
+                <tr>
+                   <td>${s.name}</td>
+                    <td>
+                        <label>
+                            <input type="radio" name="s${i}" value="true" checked> Present
+                        </label>
+                        <label>
+                            <input type="radio" name="s${i}" value="false"> Absent
+                        </label>
+                    </td>
+                </tr>
+            `;
+        });
+    });
+
+function saveAttendance() {
+    students.forEach((s, i) => {
+        const present =
+            document.querySelector(`input[name="s${i}"]:checked`).value === "true";
+
+        fetch("http://localhost:8080/api/attendance/mark", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                studentId: s.id,
+                present: present
+            })
+        });
+    });
+
+    alert("Attendance saved ✅");
+}
+</script>
+<script>
+
+function loadProfile() {
+
+    document.getElementById("mainContent").innerHTML = `
+        <div class="profile-container">
+            <h2>My Profile</h2>
+
+            <div class="profile-box">
+
+                <img src="images/user.png" id="preview"
+                     width="120" height="120"
+                     style="border-radius:50%; margin-bottom:15px;">
+
+                <input type="file" id="profileImage" accept="image/*">
+
+                <input type="text" id="name" placeholder="Enter name">
+                <input type="email" id="email" placeholder="Enter email">
+
+                <button onclick="updateProfile()">Update Profile</button>
+
+            </div>
+        </div>
+    `;
+}
+
+function updateProfile() {
+
+    const formData = new FormData();
+    formData.append("name", document.getElementById("name").value);
+    formData.append("email", document.getElementById("email").value);
+
+    const file = document.getElementById("profileImage").files[0];
+    if (file) {
+        formData.append("profileImage", file);
+    }
+
+    fetch("/api/profile/update", {
+        method: "POST",
+        body: formData
+    })
+    .then(res => res.json())
+    .then(data => {
+        alert("Profile Updated");
+
+        if (data.profileImage) {
+            document.getElementById("preview").src = "/" + data.profileImage;
+        }
+    })
+    .catch(err => {
+        alert("Update Failed");
+        console.error(err);
+    });
+}
+
+</script>
+</body>
+</html>
